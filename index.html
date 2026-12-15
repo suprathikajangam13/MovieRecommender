@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieRecommender - Tollywood Edition</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #fafbfc;
+    }
+    /* Custom scrollbar for dropdown */
+    .custom-select-dropdown::-webkit-scrollbar {
+        width: 6px;
+    }
+    .custom-select-dropdown::-webkit-scrollbar-thumb {
+        background-color: #cbd5e1;
+        border-radius: 9999px;
+    }
+    
+    /* FIX: Ensure dropdown visibility */
+    .relative {
+        position: relative;
+    }
+    
+    #genreDropdown {
+        z-index: 50 !important;
+    }
+</style>
+
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased selection:bg-blue-500 selection:text-white">
+
+    <!-- Navbar / Header -->
+    <header class="w-full bg-white border-b border-slate-100 py-4 px-6 md:px-12 flex items-center justify-between shadow-xs sticky top-0 z-40">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="resetApp()">
+            <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
+                <i class="fa-solid fa-clapperboard text-lg"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight">Movie<span class="text-blue-600">Recommender</span></span>
+        </div>
+        <div id="authHeaderContainer">
+            <button id="loginBtnNav" onclick="openLoginModal()" class="border border-slate-200 hover:border-blue-600 hover:text-blue-600 text-slate-700 px-5 py-2 rounded-xl font-medium text-sm transition-all duration-200 shadow-xs active:scale-95">
+                Login
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow flex flex-col items-center justify-start px-4 py-16 md:py-24 max-w-6xl mx-auto w-full">
+    <!-- Hero Section matching user design -->
+    <div class="text-center max-w-2xl mx-auto space-y-4 mb-10">
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-slate-900">
+            Find Your Next <br/>
+            <span class="text-blue-600">Favorite Movie</span>
+        </h1>
+        <p class="text-slate-500 text-base md:text-lg font-normal leading-relaxed">
+            Discover amazing movies based on your favorite genre.<br class="hidden sm:inline">
+            Explore, enjoy and watch something great!
+        </p>
+    </div>
+
+    <!-- Search Controls -->
+    <div class="w-full max-w-xl mx-auto relative space-y-5">
+        <!-- Custom Genre Dropdown -->
+        <div class="relative">
+            <div id="genreSelectTrigger" onclick="toggleDropdown()" class="w-full pl-12 pr-10 py-4 bg-white border border-slate-200 rounded-2xl text-slate-500 text-base font-normal shadow-xs cursor-pointer flex items-center justify-between hover:border-blue-400 focus:outline-none transition-all">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-lg"></i>
+                    <span id="selectedGenreText" class="text-slate-400">Select your genre</span>
+                </div>
+                <i id="dropdownChevron" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"></i>
+            </div>
+
+            <!-- Custom Dropdown Menu -->
+            <div id="genreDropdown" class="hidden absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-2xl z-50 max-h-64 overflow-y-auto custom-select-dropdown p-2">
+                <div class="p-3.5 hover:bg-blue-50 hover:text-blue-600 rounded-xl cursor-pointer text-sm font-medium transition flex items-center justify-between" onclick="selectGenre('Rom-Com')">
+                    <span>Rom-Com</span>
+                    <i class="fa-solid fa-heart text-xs opacity-50"></i>
+                </div>
+                <div class="p-3.5 hover:bg-blue-50 hover:text-blue-600 rounded-xl cursor-pointer text-sm font-medium transition flex items-center justify-between" onclick="selectGenre('Horror')">
+                    <span>Horror</span>
+                    <i class="fa-solid fa-ghost text-xs opacity-50"></i>
+                </div>
+                <div class="p-3.5 hover:bg-blue-50 hover:text-blue-600 rounded-xl cursor-pointer text-sm font-medium transition flex items-center justify-between" onclick="selectGenre('Thriller')">
+                    <span>Thriller</span>
+                    <i class="fa-solid fa-mask text-xs opacity-50"></i>
+                </div>
+                <div class="p-3.5 hover:bg-blue-50 hover:text-blue-600 rounded-xl cursor-pointer text-sm font-medium transition flex items-center justify-between" onclick="selectGenre('Action')">
+                    <span>Action</span>
+                    <i class="fa-solid fa-bolt text-xs opacity-50"></i>
+                </div>
+                <div class="p-3.5 hover:bg-blue-50 hover:text-blue-600 rounded-xl cursor-pointer text-sm font-medium transition flex items-center justify-between" onclick="selectGenre('Sci-Fi')">
+                    <span>Sci-Fi</span>
+                    <i class="fa-solid fa-robot text-xs opacity-50"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Get Recommendations Button -->
+        <div class="text-center pt-1">
+            <button onclick="getRecommendations()" class="w-full sm:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2.5 mx-auto transition-all duration-200 transform active:scale-95">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Get Recommendations</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Movie Recommendations Grid Section -->
+    <div id="resultsSection" class="w-full mt-16 hidden">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4 border-b border-slate-100 pb-4">
+            <div>
+                <h2 id="resultHeading" class="text-2xl font-bold tracking-tight text-slate-900">Recommended Tollywood Movies</h2>
+                <p class="text-slate-400 text-xs mt-1">Click on any movie to view full details and watch the trailer</p>
+            </div>
+            <span id="resultCount" class="text-xs font-semibold text-blue-600 bg-blue-50 px-4 py-1.5 rounded-full"></span>
+        </div>
+        
+        <!-- Movie Grid -->
+        <div id="movieGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            <!-- Dynamically populated movie cards -->
+        </div>
+    </div>
+</main>
+
+    <!-- Movie Detail Page/Modal -->
+    <div id="movieDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 px-4 py-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full mx-auto overflow-hidden transform scale-95 transition-transform duration-300 relative flex flex-col md:flex-row my-auto" id="detailModalContainer">
+            <button onclick="closeMovieDetail()" class="absolute top-4 right-4 z-20 text-slate-400 hover:text-slate-700 w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center transition shadow-md">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            
+            <!-- Modal Poster -->
+            <div class="md:w-5/12 bg-slate-900 relative aspect-[2/3] md:aspect-auto">
+                <img id="detailPoster" src="" alt="Movie Poster" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x600/1e293b/ffffff?text=Tollywood+Movie'">
+                <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center space-x-1.5 border border-white/10">
+                    <i class="fa-solid fa-star text-amber-400"></i>
+                    <span id="detailRating">8.5</span>
+                </div>
+            </div>
+            
+            <!-- Modal Content details -->
+            <div class="md:w-7/12 p-6 md:p-8 flex flex-col justify-between space-y-6 bg-white">
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-2">
+                        <span id="detailGenreBadge" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full uppercase tracking-wider">Action</span>
+                        <span id="detailYearBadge" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">2023</span>
+                    </div>
+                    
+                    <h3 id="detailTitle" class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">Movie Title</h3>
+                    
+                    <p id="detailDescription" class="text-slate-600 text-sm md:text-base leading-relaxed">Detailed movie description goes here...</p>
+                    
+                    <div class="pt-2 space-y-3 border-t border-slate-100">
+    <!-- Director & Cast -->
+    <div class="text-xs text-slate-500 space-y-2">
+        <p><strong class="text-slate-700">Director:</strong> <span id="detailDirector" class="font-medium text-slate-600">Director Name</span></p>
+        <p><strong class="text-slate-700">Starring:</strong> <span id="detailCast" class="font-medium text-slate-600">Cast List</span></p>
+    </div>
+    
+    <!-- Platforms Section -->
+    <div class="pt-2 border-t border-slate-100">
+        <p class="text-xs font-bold text-slate-700 mb-2.5 uppercase tracking-wider flex items-center space-x-1.5">
+            <i class="fa-solid fa-stream text-blue-600"></i>
+            <span>Available On</span>
+        </p>
+        <div id="detailPlatforms" class="flex flex-wrap gap-2">
+            <!-- Platforms badges will be added here by JavaScript -->
+        </div>
+    </div>
+</div>
+                </div>
+
+                <!-- Watch Trailer Button - ONLY visible inside the movie details modal -->
+                <div class="pt-4 border-t border-slate-100">
+                    <a id="detailTrailerLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl shadow-md shadow-red-500/20 transition duration-200 flex items-center justify-center space-x-2.5 active:scale-98">
+                        <i class="fa-brands fa-youtube text-xl"></i>
+                        <span>Watch Trailer</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 px-4">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full mx-auto transform scale-95 transition-transform duration-300 relative" id="loginModalContainer">
+            <button onclick="closeLoginModal()" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="bg-blue-600 text-white w-12 h-12 rounded-2xl shadow-md mx-auto flex items-center justify-center mb-3">
+                    <i class="fa-solid fa-clapperboard text-xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-900">Welcome Back</h3>
+                <p class="text-slate-500 text-xs mt-1">Sign in to sync your favorite Tollywood recommendations</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Address</label>
+                    <input id="loginEmail" type="email" required placeholder="you@example.com" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:outline-none focus:border-blue-500 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:outline-none focus:border-blue-500 transition">
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-md shadow-blue-500/20 transition duration-200 mt-2">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 bg-slate-900 text-white px-6 py-3.5 rounded-2xl shadow-xl z-50 transform translate-y-24 opacity-0 transition-all duration-300 flex items-center space-x-3 pointer-events-none">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage" class="text-sm font-medium">Notification message</span>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Authentic Tollywood (Telugu) Movie Database - Minimum 10 movies per genre with posters & trailer URLs
+const movieDatabase = {
+    "Rom-Com": [
+        { 
+            title: "Sita Ramam", 
+            rating: 8.6, 
+            year: 2022, 
+            director: "Hanu Raghavapudi", 
+            cast: "Dulquer Salmaan, Mrunal Thakur", 
+            poster: "https://img.studioflicks.com/wp-content/uploads/2022/05/25230529/6SYaaIjLDistEd7DoeS328FVWn0.jpg", 
+            description: "An orphan soldier's life changes when he receives letters from Sita, leading to an extraordinary journey of timeless romance across borders.", 
+            trailer: "https://youtu.be/Ljk6tGZ1l3A?si=e29Eeiddq5t6W9gX",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-500" }
+                
+            ]
+        },
+        { 
+            title: "Bommarillu", 
+            rating: 8.2, 
+            year: 2006, 
+            director: "Bhaskar", 
+            cast: "Siddharth, Genelia D'Souza", 
+            poster: "https://i.pinimg.com/474x/70/93/56/709356baa588c022e0f30266d1fbd6c1.jpg", 
+            description: "A young man under his father's overbearing shadow desires freedom and falls in love with an energetic, independent girl.", 
+            trailer: "https://youtu.be/5q_eL9e9LpY?si=dUrv_L5pFf2Tk7eU",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-500" }
+            ]
+        },
+        { 
+            title: "Geetha Govindam", 
+            rating: 7.9, 
+            year: 2018, 
+            director: "Parasuram", 
+            cast: "Vijay Deverakonda, Rashmika Mandanna", 
+            poster: "https://www.cinematerial.com/p/500x/xtefwznv/geetha-govindam-indian-movie-poster.jpg?v=1571402896", 
+            description: "A young professor accidentally creates a terrible first impression on an independent woman, giving rise to hilarious misunderstandings.", 
+            trailer: "https://youtu.be/E-wKLfdvOhU?si=u7ntq4m80cHqys1w",
+            platforms: [
+                { name: "Zee5", color: "bg-purple-600" }
+                
+            ]
+        },
+        { 
+            title: "Pelli Choopulu", 
+            rating: 8.3, 
+            year: 2016, 
+            director: "Tharun Bhascker", 
+            cast: "Vijay Deverakonda, Ritu Varma", 
+            poster: "https://m.media-amazon.com/images/M/MV5BNWUyN2NhZjMtZDJkNC00YjM0LTlkNGQtMmFlYWUzNDI1ZDMxXkEyXkFqcGc@._V1_.jpg", 
+            description: "Two youths meet during an arranged marriage match and team up to launch a food truck startup business.", 
+            trailer: "https://youtu.be/9v9nESxBpqU?si=knUPst2S0xChsEfF",
+            platforms: [
+                { name: "Sun NXT", color: "bg-red-600" }
+            ]
+        },
+        { 
+            title: "Tholi Prema", 
+            rating: 8.1, 
+            year: 1998, 
+            director: "A. Karunakaran", 
+            cast: "Pawan Kalyan, Keerthi Reddy", 
+            poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOr60C7hKW3DQQutsJcgzgFbm514Y7pJA9XonYjrpWT-ofY2cWI6Jzwz4&s=10", 
+            description: "A carefree youth falls deep in love with a brilliant woman, embarking on a transformative journey of personal growth.", 
+            trailer: "https://youtu.be/2zuAynT48p4?si=oXu-VzT2JxldM_YI",
+            platforms: [
+                { name: "Hotstar", color: "bg-purple-600" }
+                
+            ]
+        },
+        { 
+            title: "Majili", 
+            rating: 7.5, 
+            year: 2019, 
+            director: "Shiva Nirvana", 
+            cast: "Naga Chaitanya, Samantha Ruth Prabhu", 
+            poster: "https://upload.wikimedia.org/wikipedia/en/7/79/Majili_Film_Poster.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original", 
+            description: "A heartbroken former cricketer finds redemption and new meaning in life through his devoted and loving wife.", 
+            trailer: "https://youtu.be/R9VF3m7UiLw?si=-kA_auQGB0H82Oj_",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-500" }
+            ]
+        },
+        { 
+            title: "Ninnu Kori", 
+            rating: 7.7, 
+            year: 2017, 
+            director: "Shiva Nirvana", 
+            cast: "Nani, Nivetha Thomas", 
+            poster: "https://cdn.district.in/movies-assets/images/cinema/Ninnu-Kori_Poster-bae1fd20-477e-11f1-9e72-b3859bd2479f.jpg?im=Resize,width=400", 
+            description: "An ex-lover re-evaluates life choices after reuniting with his former flame and her new husband in San Francisco.", 
+            trailer: "https://youtu.be/Ia6EXfqKiV4?si=wC7iaK56ywFrZzfj",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "Oohalu Gusagusalade", 
+            rating: 7.9, 
+            year: 2014, 
+            director: "Srinivas Avasarala", 
+            cast: "Naga Shaurya, Raashii Khanna", 
+            poster: "https://m.media-amazon.com/images/M/MV5BNzRhOTIzZjAtY2VmYi00MmE3LTlkYzUtZDdkYjBlZTA3YmNhXkEyXkFqcGc@._V1_.jpg", 
+            description: "A romantic comedy exploring the quirky relationship between an aspiring news anchor, a politician, and a charming girl.", 
+            trailer: "https://youtu.be/X_ixtYx2HHM?si=hz6uHa8HPibt1YZ6",
+            platforms: [
+                
+                { name: "Hotstar", color: "bg-purple-600" }
+            ]
+        },
+        { 
+            title: "Ala Vaikunthapurramuloo", 
+            rating: 7.3, 
+            year: 2020, 
+            director: "Trivikram Srinivas", 
+            cast: "Allu Arjun, Pooja Hegde", 
+            poster: "https://www.telugu360.com/wp-content/uploads/2019/09/ALa-Vaikuntapuram-lo-1.jpg", 
+            description: "A charming youth neglected by his father discovers his real heritage and finds love amid high-stakes family drama.", 
+            trailer: "https://youtu.be/SkENAjfVoNI?si=wpWVcfiqy0dbPgst",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-500" }
+            ]
+        },
+        { 
+            title: "Darling", 
+            rating: 7.8, 
+            year: 2010, 
+            director: "A. Karunakaran", 
+            cast: "Prabhas, Kajal Aggarwal", 
+            poster: "https://www.cinematerial.com/p/500x/4wd9wvsa/darling-indian-movie-cover.jpg?v=1456750685", 
+            description: "Childhood friends reunite in Switzerland with sweet romance and clever storytelling twists.", 
+            trailer: "https://youtu.be/ndIlwPeOHNs?si=_DzSoD5joxLVjpjx",
+            platforms: [
+                { name: "Hotstar", color: "bg-purple-600" }
+                
+            ]
+        }
+    ],
+    "Horror": [
+        { 
+            title: "Arundhati", 
+            rating: 8.2, 
+            year: 2009, 
+            director: "Kodi Ramakrishna", 
+            cast: "Anushka Shetty, Sonu Sood", 
+            poster: "https://www.cinematerial.com/p/500x/whphpava/arundhati-indian-movie-poster.jpg?v=1456817053", 
+            description: "A brave royal heiress fights back against an evil necromancer spirit seeking revenge across generations.", 
+            trailer: "https://youtu.be/zzF2HOEzPf8?si=5Q8wR7SI5iyIj_Da",
+            platforms: [
+                { name: "Sun NXT", color: "bg-red-600" }
+            ]
+        },
+        { 
+            title: "Virupaksha", 
+            rating: 7.3, 
+            year: 2023, 
+            director: "Karthik Varma Dandu", 
+            cast: "Sai Dharam Tej, Samyuktha", 
+            poster: "https://m.media-amazon.com/images/M/MV5BNzlkYjhkYmEtMmRmMC00YTEzLTliNDctM2ZlMWUxMDg1ZWYxXkEyXkFqcGc@._V1_.jpg", 
+            description: "Mysterious supernatural deaths occur in a remote village due to occult practices and dark forces.", 
+            trailer: "https://youtu.be/BC9s_Zof_Xk?si=dFs92KlYZuTdgLMc",
+            platforms: [
+                { name: "Netflix", color: "bg-red-600" }
+            ]
+        },
+        { 
+            title: "Anukokunda Oka Roju", 
+            rating: 8.1, 
+            year: 2005, 
+            director: "Chandra Sekhar Yeleti", 
+            cast: "Charmme Kaur, Jagapathi Babu", 
+            poster: "https://upload.wikimedia.org/wikipedia/en/d/db/Anukokunda_Oka_Roju.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original", 
+            description: "A young woman accidentally discovers a missing day in her life connected to a dangerous occult cult ritual.", 
+            trailer: "https://youtu.be/qK2f6l-7oi0?si=fPC5DU94iH7dbbmD",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "Masooda", 
+            rating: 7.3, 
+            year: 2022, 
+            director: "Sai Kiran", 
+            cast: "Sangeetha, Thiruveer", 
+            poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSf-u6x4qiW3MQFUINd2ZMC6KcixfDgzSJ1NAQY6CX0eiBWa_hOZ48vQQs&s=10", 
+            description: "A timid young man comes to the rescue of his neighbor when her daughter gets possessed by a sinister spirit.", 
+            trailer: "https://youtu.be/2nEHsKXq8Rg?si=VTWJAeK0DQnq267w",
+            platforms: [
+                { name: "Aha", color: "bg-orange-600" }
+            ]
+        },
+        { 
+            title: "Bhaagamathie", 
+            rating: 7.0, 
+            year: 2018, 
+            director: "G. Ashok", 
+            cast: "Anushka Shetty, Unni Mukundan", 
+            poster: "https://m.media-amazon.com/images/M/MV5BNDIzOGIzOGMtNWY2YS00OGQyLWEwMjAtOTAwYzliNDBkZDI4XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg", 
+            description: "A female IAS officer is imprisoned in a haunted ancient palace for interrogation and becomes possessed.", 
+            trailer: "https://youtu.be/Aahj3atxdS4?si=vRhUSstZcsvpuUjY",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "Geethanjali", 
+            rating: 7.2, 
+            year: 2014, 
+            director: "Raj Kiran", 
+            cast: "Anjali, Srinivasa Reddy", 
+            poster: "https://m.media-amazon.com/images/M/MV5BOTI2NGIyMjAtYmU4OS00MTNmLTkwZTUtNTJkYjMzMjBlMGYxXkEyXkFqcGc@._V1_.jpg", 
+            description: "A horror-comedy surrounding a film crew shooting inside a haunted mansion filled with unexpected ghosts.", 
+            trailer: "https://youtu.be/uqVXoH5jsBY?si=I2od__n_01kbJNTi",
+            platforms: [
+                { name: "Aha", color: "bg-orange-600" },
+                { name: "Zee5", color: "bg-purple-600" }
+            ]
+        },
+        { 
+            title: "Mantra", 
+            rating: 7.4, 
+            year: 2007, 
+            director: "Osho Tulasiram", 
+            cast: "Charmme Kaur, Sivaji", 
+            poster: "https://upload.wikimedia.org/wikipedia/en/c/c8/Mantra_%282007_film%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original", 
+            description: "A suspenseful horror thriller set in an isolated haunted farmhouse villa shrouded in dark mystery.", 
+            trailer: "https://youtu.be/JtYwex42byE?si=M-jDs4rbNtO7J3do",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "Avunu", 
+            rating: 7.0, 
+            year: 2012, 
+            director: "Ravi Babu", 
+            cast: "Yami Gautam, Harshvardhan Rane", 
+            poster: "https://thumb.wikimedia.org/wikipedia/en/thumb/7/75/First_look_of_Avunu.jpg/250px-First_look_of_Avunu.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail", 
+            description: "An unseen demonic entity haunts a newlywed couple inside their contemporary gated community home.", 
+            trailer: "https://youtu.be/KIFJNawbIFQ?si=Xhr_bcr9KoYvByn3",
+            platforms: [
+                { name: "Hotstar", color: "bg-purple-600" }
+            ]
+        },
+        { 
+            title: "Raju Gari Gadhi", 
+            rating: 7.1, 
+            year: 2015, 
+            director: "Ohmkar", 
+            cast: "Ashwin Babu, Dhanya Balakrishna", 
+            poster: "https://m.media-amazon.com/images/M/MV5BMzExNTM1OTctZWZmOC00ODk1LTlhYTUtNjlkOWM3NDQ1OGI5XkEyXkFqcGc@._V1_QL75_UY281_CR185,0,190,281_.jpg", 
+            description: "Seven contestants enter a terrifying haunted palace to survive seven days for a high cash prize.", 
+            trailer: "https://youtu.be/YBrooCamrbY?si=SV-0rm8uPldD-0Mi",
+            platforms: [
+                { name: "Hotstar", color: "bg-purple-600" }
+            ]
+        },
+        { 
+            title: "Tumbbad (Telugu)", 
+            rating: 8.2, 
+            year: 2018, 
+            director: "Rahi Anil Barve", 
+            cast: "Sohum Shah, Jyoti Malshe", 
+            poster: "https://upload.wikimedia.org/wikipedia/en/4/41/Tumbbad_poster.jpg", 
+            description: "A mythological horror story of a family who builds a shrine for Hastar, a monster who should never be worshipped.", 
+            trailer: "https://youtu.be/O9CaB4J4VEI?si=kUkJII8PBXTg4TnV",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-red-600" }
+            ]
+        }
+    ],
+    "Thriller": [
+        { 
+            title: "Drushyam", 
+            rating: 8.6, 
+            year: 2014, 
+            director: "Sripriya", 
+            cast: "Venkatesh, Meena", 
+            poster: "https://m.media-amazon.com/images/M/MV5BMTU5MjE1NTExMF5BMl5BanBnXkFtZTgwODA4NjcxMjE@._V1_.jpg", 
+            description: "A common family man goes to extreme lengths using cinema knowledge to protect his family from a police murder case.", 
+            trailer: "https://youtu.be/6Z_APBSJVc8?si=ms4Y-N9yA6HfoSfz",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-500" },
+                { name: "Sun NXT", color: "bg-red-600" }
+            ]
+        },
+        { 
+            title: "Agent Sai Srinivasa Athreya", 
+            rating: 8.4, 
+            year: 2019, 
+            director: "Swaroop RSJ", 
+            cast: "Naveen Polishetty, Shruti Sharma", 
+            poster: "https://m.media-amazon.com/images/M/MV5BM2Q4MmFkMTEtZjgwZS00YzQwLWIzZjAtNzdlYjg2ZjQ4ZTQ3XkEyXkFqcGc@._V1_.jpg", 
+            description: "A brilliant detective operating out of Nellore stumbles upon an unidentified corpse racket mystery.", 
+            trailer: "https://youtu.be/iPfVbR5oAWE?si=X0gmMuW-KgNq5buI",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "Hit: The First Case", 
+            rating: 7.8, 
+            year: 2020, 
+            director: "Sailesh Kolanu", 
+            cast: "Vishwak Sen, Ruhani Sharma", 
+            poster: "https://m.media-amazon.com/images/M/MV5BZjg5M2ExZjEtN2I3Ni00ODU5LThmMDUtNWQ5MGQ0MzZmMWQ1XkEyXkFqcGc@._V1_.jpg", 
+            description: "A cop dealing with severe PTSD investigates the mystery behind a missing young woman in Hyderabad.", 
+            trailer: "https://youtu.be/uYdsWe9iBAA?si=MpEwtSLymxx16w5s",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-500" }
+                
+            ]
+        },
+        { 
+            title: "Goodachari", 
+            rating: 7.9, 
+            year: 2018, 
+            director: "Sashi Kiran Tikka", 
+            cast: "Adivi Sesh, Sobhita Dhulipala", 
+            poster: "https://m.media-amazon.com/images/M/MV5BNGM0NTFiZWMtODQ2OS00ZWYwLTg1ZjItMGQ5Njc3OGU1MmY2XkEyXkFqcGc@._V1_.jpg", 
+            description: "A young intelligence agent is falsely framed for killing his superiors and fights to expose a global conspiracy.", 
+            trailer: "https://youtu.be/lysoF97MOMk?si=qEpHXjwKpjRcONr6",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "Evaru", 
+            rating: 8.2, 
+            year: 2019, 
+            director: "Venkat Ramji", 
+            cast: "Adivi Sesh, Regina Cassandra", 
+            poster: "https://m.media-amazon.com/images/M/MV5BOGUzNDdmYjItOWRhYS00YTlmLTgwMWYtMWRmODc0ODNlZWZjXkEyXkFqcGc@._V1_.jpg", 
+            description: "A corrupt police officer investigates a high-profile sexual assault case with shocking layers of deception.", 
+            trailer: "https://youtu.be/sScDim8DedY?si=0_c8rB5bO1M_VEqS",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-500" }
+                
+            ]
+        },
+        { 
+            title: "Kshanam", 
+            rating: 8.3, 
+            year: 2016, 
+            director: "Ravikanth Perepu", 
+            cast: "Adivi Sesh, Adah Sharma", 
+            poster: "https://data1.ibtimes.co.in/photo/en/full/38963/adah-sharmas-kshanam-stills-poster.jpg?w=900", 
+            description: "An NRI investment banker returns to India to help his ex-girlfriend search for her missing young daughter.", 
+            trailer: "https://youtu.be/OroFSmQQm1U?si=xBXIsCSFLxJmklHa",
+            platforms: [
+                { name: "Sun NXT", color: "bg-red-600" }
+            ]
+        },
+        { 
+            title: "Mathu Vadalara", 
+            rating: 8.0, 
+            year: 2019, 
+            director: "Ritesh Rana", 
+            cast: "Sri Simha, Satya", 
+            poster: "https://m.media-amazon.com/images/M/MV5BOWI1YzYyNzktM2UyZS00YzZlLTlmOTYtNTljOGM4NjI4MjBjXkEyXkFqcGc@._V1_.jpg", 
+            description: "Underpaid delivery agents end up accidentally trapped in a bizarre murder mystery inside a luxury apartment complex.", 
+            trailer: "https://youtu.be/tmb2G-C6byM?si=TxoTyNppGAjcRp4s",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "1: Nenokkadine", 
+            rating: 8.1, 
+            year: 2014, 
+            director: "Sukumar", 
+            cast: "Mahesh Babu, Kriti Sanon", 
+            poster: "https://www.cinematerial.com/p/500x/bcexvash/1-nenokkadine-indian-movie-poster.jpg?v=1456407601", 
+            description: "A rockstar suffering from psychological delusions searches for his parents' killers across the globe.", 
+            trailer: "https://youtu.be/lDRQTXITeiQ?si=WKGMD2bIvimFMxAk",
+            platforms: [
+                { name: "Sun NXT", color: "bg-red-600" }
+            ]
+        },
+        { 
+            title: "Karthikeya 2", 
+            rating: 8.0, 
+            year: 2022, 
+            director: "Chandoo Mondeti", 
+            cast: "Nikhil Siddharth, Anupama Parameswaran", 
+            poster: "https://i.pinimg.com/474x/c9/03/e0/c903e05d6a75c4a9d56024f9d2843899.jpg", 
+            description: "A mystical adventure thriller exploring ancient divine artifacts and lost heritage of Lord Krishna.", 
+            trailer: "https://youtu.be/d5s_IGuOJEc?si=99ByGdEChDR7StGy",
+            platforms: [
+                { name: "Zee5", color: "bg-purple-600" }
+            ]
+        },
+        { 
+            title: "U-Turn", 
+            rating: 7.6, 
+            year: 2018, 
+            director: "Pawan Kumar", 
+            cast: "Samantha Ruth Prabhu, Aadhi Pinisetty", 
+            poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcScR65whApKvcTI7S2PuhTDZirSxiOz8jKt5rrzZZfRnQwQfBw2lpclhz8&s=10", 
+            description: "An investigative journalist looks into traffic violators on a flyover and gets implicated in a series of strange deaths.", 
+            trailer: "https://youtu.be/HG7Lv384yTU?si=BDbMrIrROpVE2ajx",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+                
+            ]
+        }
+    ],
+    "Action": [
+        { 
+            title: "Baahubali 2: The Conclusion", 
+            rating: 8.7, 
+            year: 2017, 
+            director: "S. S. Rajamouli", 
+            cast: "Prabhas, Rana Daggubati, Anushka Shetty", 
+            poster: "https://i.pinimg.com/736x/1f/e5/a3/1fe5a30b6e00416d3ab6bbb6e76eac84.jpg", 
+            description: "Amarendra Baahubali battles for the throne and honor of Mahishmati kingdom against evil treason.", 
+            trailer: "https://youtu.be/qD-6d8Wo3do?si=lTkVwaqyoGRMygFK",
+            platforms: [
+                { name: "Hotstar", color: "bg-purple-600" }
+                
+            ]
+        },
+        { 
+            title: "RRR", 
+            rating: 7.9, 
+            year: 2022, 
+            director: "S. S. Rajamouli", 
+            cast: "N. T. Rama Rao Jr., Ram Charan", 
+            poster: "https://upload.wikimedia.org/wikipedia/en/d/d7/RRR_Poster.jpg", 
+            description: "Two legendary freedom fighters forge an epic bond to wage war against British colonial oppression.", 
+            trailer: "https://youtu.be/NgBoMJy386M?si=WcNQlzzveDlkC8KR",
+            platforms: [
+                { name: "Zee5", color: "bg-purple-600" }
+            ]
+        },
+        { 
+            title: "Pushpa: The Rise", 
+            rating: 7.6, 
+            year: 2021, 
+            director: "Sukumar", 
+            cast: "Allu Arjun, Rashmika Mandanna, Fahadh Faasil", 
+            poster: "https://www.bollywoodhungama.com/wp-content/uploads/2021/01/Pushpa-The-Rise-Part-1.jpg", 
+            description: "A bold laborer rises through the dangerous ranks of a red sandalwood smuggling syndicate.", 
+            trailer: "https://youtu.be/Q1NKMPhP8PY?si=VDvRMMfYEM4375xn",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "Salaar: Part 1 – Ceasefire", 
+            rating: 7.2, 
+            year: 2023, 
+            director: "Prashanth Neel", 
+            cast: "Prabhas, Prithviraj Sukumaran", 
+            poster: "https://m.media-amazon.com/images/M/MV5BNTU0ZjYxOWItOWViMC00YWVlLWJlMGUtZjc1YWU0NTlhY2ZhXkEyXkFqcGc@._V1_.jpg", 
+            description: "A violent gang leader tries to fulfill a promise to his childhood friend in the lawless city of Khansaar.", 
+            trailer: "https://youtu.be/4GPvYMKtrtI?si=u2V2Sshy__HjJTFN",
+            platforms: [
+                { name: "Netflix", color: "bg-red-600" }
+            ]
+        },
+        { 
+            title: "Magadheera", 
+            rating: 7.8, 
+            year: 2009, 
+            director: "S. S. Rajamouli", 
+            cast: "Ram Charan, Kajal Aggarwal", 
+            poster: "https://m.media-amazon.com/images/M/MV5BMzQ0YWYyYjEtZTU2Ni00ZGZjLWJlZmQtYzliN2VlNDY0ZGE4XkEyXkFqcGc@._V1_.jpg", 
+            description: "A heroic warrior reincarnates 400 years later to protect his soulmate and avenge ancient betrayal.", 
+            trailer: "https://youtu.be/NXfhuqDNxg4?si=bROyuTFhpW-ltC0Z",
+            platforms: [
+                { name: "Youtube", color: "bg-red-600" },
+                { name: "Aha", color: "bg-orange-600" }
+            ]
+        },
+        { 
+            title: "Hanu-Man", 
+            rating: 8.0, 
+            year: 2024, 
+            director: "Prasanth Varma", 
+            cast: "Teja Sajja, Amritha Aiyer", 
+            poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2MTkjpPRgJCRPHazTjQ8DuLIUBqYdh_aezGvIjDEUjrxsTNtKlnW7EfQ&s=10", 
+            description: "An ordinary man gains celestial powers of Lord Hanuman and fights to protect his village from a megalomaniac.", 
+            trailer: "https://youtu.be/Oqvly3MvlXA?si=lkRSrO70wvWAD4O",
+            platforms: [
+                { name: "Zee5", color: "bg-purple-600" }
+            ]
+        },
+        { 
+            title: "Pokiri", 
+            rating: 8.0, 
+            year: 2006, 
+            director: "Puri Jagannadh", 
+            cast: "Mahesh Babu, Ileana D'Cruz", 
+            poster: "https://thumb.wikimedia.org/wikipedia/en/thumb/b/b2/Pokiri_movie_poster.jpg/250px-Pokiri_movie_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail", 
+            description: "A ruthless underworld enforcer takes down mafia dons with unmatched style and a secret identity.", 
+            trailer: "https://youtu.be/rdIwjSBIW4w?si=NkohSvZ1yke8Rj1v",
+            platforms: [
+                { name: "Hotstar", color: "bg-purple-600" },
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "Sarileru Neekevvaru", 
+            rating: 6.8, 
+            year: 2020, 
+            director: "Anil Ravipudi", 
+            cast: "Mahesh Babu, Rashmika Mandanna", 
+            poster: "https://upload.wikimedia.org/wikipedia/en/4/42/Sarileru_Neekevvaru.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original", 
+            description: "An army major steps in to combat corrupt politicians in Kurnool and restore peace.", 
+            trailer: "https://youtu.be/Pim3CUGCXbY?si=lXME6JVbZuXrl6RC",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-500" },
+                { name: "Sun NXT", color: "bg-red-600" }
+            ]
+        },
+        { 
+            title: "Gabbar Singh", 
+            rating: 7.5, 
+            year: 2012, 
+            director: "Harish Shankar", 
+            cast: "Pawan Kalyan, Shruti Haasan", 
+            poster: "https://m.media-amazon.com/images/M/MV5BNjRmZTU4NjYtMjgzNC00ZWY5LThlMDUtNjc4MWRiZmQzM2VmXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg", 
+            description: "A fearless cop cleans up a lawless town with punchy dialogues, high action, and swagger.", 
+            trailer: "https://youtu.be/FpFoQPj4sgs?si=kJ-OTyu0tzcvkmG0",
+            platforms: [
+                { name: "Sun NXT", color: "bg-red-600" },
+                { name: "Amazon Prime Video", color: "bg-yellow-600" },
+            ]
+        },
+        { 
+            title: "Akhanda", 
+            rating: 7.1, 
+            year: 2021, 
+            director: "Boyapati Srinu", 
+            cast: "Nandamuri Balakrishna, Pragya Jaiswal", 
+            poster: "https://m.media-amazon.com/images/M/MV5BNWJhMDQ4MGItOWM4Yy00ZmM1LTgxNmQtODNiMTVmNzkxOTRjXkEyXkFqcGc@._V1_.jpg", 
+            description: "An Aghori spiritual warrior stands up against ruthless industrialists to protect nature and faith.", 
+            trailer: "https://youtu.be/CWnu8pQRCkQ?si=x6AIEudR_xrAF9al",
+            platforms: [
+                { name: "Hotstar", color: "bg-purple-500" }
+            ]
+        }
+    ],
+    "Sci-Fi": [
+        { 
+            title: "Kalki 2898 AD", 
+            rating: 7.6, 
+            year: 2024, 
+            director: "Nag Ashwin", 
+            cast: "Prabhas, Amitabh Bachchan, Kamal Haasan", 
+            poster: "https://upload.wikimedia.org/wikipedia/en/4/4c/Kalki_2898_AD.jpg", 
+            description: "A futuristic sci-fi epic inspired by Hindu mythology set in a dystopian post-apocalyptic wasteland.", 
+            trailer: "https://youtu.be/y1-w1kUGuz8?si=69bzRoL_K5lFuwlb",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "Aditya 369", 
+            rating: 8.5, 
+            year: 1991, 
+            director: "Singeetam Srinivasa Rao", 
+            cast: "Nandamuri Balakrishna, Mohini", 
+            poster: "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/aditya-369-et00439634-1743067451.jpg", 
+            description: "Tollywood's classic time travel masterpiece visiting Emperor Krishnadevaraya's era and futuristic world.", 
+            trailer: "https://youtu.be/ARN4L8UFp4M?si=wmmyVFeebrO5TYpV",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+            ]
+        },
+        { 
+            title: "24", 
+            rating: 7.8, 
+            year: 2016, 
+            director: "Vikram K Kumar", 
+            cast: "Suriya, Samantha Ruth Prabhu", 
+            poster: "https://data1.ibtimes.co.in/photo/en/full/34467/24-upcoming-tamil-science-fiction-thriller-film-written-directed-by-vikram-kumar-film-features.jpg?w=599", 
+            description: "A genius watchmaker invents a time-travel watch, sparking an epic battle with his evil twin uncle.", 
+            trailer: "https://youtu.be/X2eQqOAiEok?si=ChNBCeOd4-hcLmFV",
+            platforms: [
+                { name: "Hotstar", color: "bg-purple-600" }
+            ]
+        },
+        { 
+            title: "Adbhutham", 
+            rating: 7.5, 
+            year: 2021, 
+            director: "Mallik Ram", 
+            cast: "Teja Sajja, Shivani Rajashekar", 
+            poster: "https://m.media-amazon.com/images/M/MV5BMGVkNDhiOTAtZmRlOC00OGVkLWI2ZmEtZmMzYTg5ZjgzNTNlXkEyXkFqcGc@._V1_.jpg", 
+            description: "A beautiful miracle saves the lives of two strangers, who have the exact same phone number and are about to end their lives.", 
+            trailer: "https://youtu.be/3lLD-TJZBNc?si=Ns0z76S23IZ0otmT",
+            platforms: [
+                
+                { name: "Hotstar", color: "bg-purple-600" }
+                
+            ]
+        },
+        { 
+            title: "Okka Kshanam", 
+            rating: 6.9, 
+            year: 2017, 
+            director: "VI Anand", 
+            cast: "Allu Sirish, Surabhi", 
+            poster: "https://m.media-amazon.com/images/M/MV5BMDVlNWQzNmYtNjZlZC00MmY5LWFkMWMtMzllZThmNTE0NDFkXkEyXkFqcGc@._V1_.jpg", 
+            description: "A sci-fi parallel life concept where destinies of two couples intertwine through time delays.", 
+            trailer: "https://youtu.be/39IUXrqOCys?si=M604rF3T7s-KIf0G",
+            platforms: [
+                { name: "Sun NXT", color: "bg-red-600" }
+            ]
+        },
+        { 
+            title: "7th Sense", 
+            rating: 6.9, 
+            year: 2011, 
+            director: "AR Murugadoss", 
+            cast: "Suriya, Shruti Haasan", 
+            poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2PwBFiQ4giQddRPZGslZoCRkN3aF0ZY0Y20F1BgTiR1Wxm9XGjMYTFaQ&s=10", 
+            description: "Genetic engineering revives the ancient martial art and medical skills of Bodhidharma to counter biological warfare.", 
+            trailer: "https://youtu.be/MdxXNPqbpTA?si=oyxo3AKXWn-bpoYd",
+            platforms: [
+                { name: "Sun NXT", color: "bg-red-600" }
+            ]
+        },
+        { 
+            title: "Ism", 
+            rating: 6.5, 
+            year: 2016, 
+            director: "Puri Jagannadh", 
+            cast: "Nandamuri Kalyan Ram, Aditi Arya", 
+            poster: "https://m.media-amazon.com/images/M/MV5BYzA5YzcyYjEtNDA0Ny00MzM2LTgyZjYtMDk3ZjIzMGQwNzU2XkEyXkFqcGc@._V1_.jpg", 
+            description: "An undercover hacker sets up a high-tech dark web organization to expose black money magnates.", 
+            trailer: "https://youtu.be/Iee4t2iRyDg?si=OJRhYkd3wc3JyYAr",
+            platforms: [
+                { name: "Sun NXT", color: "bg-red-600" },
+                { name: "Hotstar", color: "bg-purple-600" }
+            ]
+        },
+        { 
+            title: "Oke Oka Jeevitham", 
+            rating: 7.8, 
+            year: 2022, 
+            director: "Sukumar", 
+            cast: "Sharwanand, Ritu Varma",
+            poster: "https://thumb.wikimedia.org/wikipedia/en/thumb/1/17/Oke_Oka_Jeevitham_Poster.jpg/250px-Oke_Oka_Jeevitham_Poster.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail", 
+            description: "Three close friends—Aadhi (an aspiring musician grieving his mother), along with his childhood friends—get a rare chance to use a time machine built by a scientist.", 
+            trailer: "https://youtu.be/8JdpwtkFML0?si=PuuuY3PPKDeEars2",
+            platforms: [
+                { name: "Amazon Prime Video", color: "bg-yellow-600" }
+                
+            ]
+        },
+        { 
+            title: "Spyder", 
+            rating: 6.4, 
+            year: 2017, 
+            director: "AR Murugadoss", 
+            cast: "Mahesh Babu, SJ Suryah", 
+            poster: "https://m.media-amazon.com/images/M/MV5BZTY3NTdjOGYtNTIyMS00NzVjLWE0OTctMmJmNzc4ODczM2Y0XkEyXkFqcGc@._V1_.jpg", 
+            description: "An intelligence bureau officer uses high-tech surveillance algorithms to track down a psycho killer.", 
+            trailer: "https://youtu.be/og1zP3u0b4k?si=bfW-C0V98I3sOfNR",
+            platforms: [
+                
+                { name: "Zee5", color: "bg-purple-600" }
+            ]
+        },
+        { 
+            title: "Project Z", 
+            rating: 6.8, 
+            year: 2023, 
+            director: "CV Kumar", 
+            cast: "Sundeep Kishan, Lavanya Tripathi", 
+            poster: "https://m.media-amazon.com/images/S/pv-target-images/56adaab0a428772d762896b326a540b1228a20029b2e5c649085b1d4a6bb5a57.jpg", 
+            description: "A high-tech biological science experiment goes awry inside a secret research laboratory.", 
+            trailer: "https://youtu.be/VLuOtCtqeao?si=V3d65UsZP-g_1UbQ",
+            platforms: [
+                { name: "Aha", color: "bg-orange-600" }
+            ]
+        }
+    ]
+};
+        let currentSelectedGenre = "";
+        let isUserLoggedIn = false;
+        let loggedInEmail = "";
+
+        // Toggle custom dropdown
+function toggleDropdown() {
+    const dropdown = document.getElementById('genreDropdown');
+    const chevron = document.getElementById('dropdownChevron');
+    
+    // Debug log
+    console.log("Dropdown element:", dropdown);
+    console.log("Is hidden before toggle:", dropdown.classList.contains('hidden'));
+    
+    dropdown.classList.toggle('hidden');
+    chevron.classList.toggle('rotate-180');
+    
+    console.log("Is hidden after toggle:", dropdown.classList.contains('hidden'));
+}
+
+// Select genre from dropdown menu
+function selectGenre(genre) {
+    currentSelectedGenre = genre;
+    const textElem = document.getElementById('selectedGenreText');
+    textElem.textContent = genre;
+    textElem.className = 'text-slate-800 font-semibold';
+    
+    // Close dropdown after selection
+    const dropdown = document.getElementById('genreDropdown');
+    const chevron = document.getElementById('dropdownChevron');
+    dropdown.classList.add('hidden');
+    chevron.classList.remove('rotate-180');
+    
+    showToast(`Genre "${genre}" selected!`);
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(e) {
+    const trigger = document.getElementById('genreSelectTrigger');
+    const dropdown = document.getElementById('genreDropdown');
+    const chevron = document.getElementById('dropdownChevron');
+    
+    // Check if click is outside both trigger and dropdown
+    if (trigger && dropdown && !trigger.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+    }
+});
+
+
+        // Get recommendations only when Get Recommendations button is clicked
+        function getRecommendations() {
+            if (!currentSelectedGenre) {
+                showToast("Please select a genre first!", "error");
+                const trigger = document.getElementById('genreSelectTrigger');
+                trigger.classList.add('border-red-400', 'ring-4', 'ring-red-100');
+                setTimeout(() => {
+                    trigger.classList.remove('border-red-400', 'ring-4', 'ring-red-100');
+                }, 1200);
+                return;
+            }
+
+            const resultsSection = document.getElementById('resultsSection');
+            const resultHeading = document.getElementById('resultHeading');
+            const resultCount = document.getElementById('resultCount');
+            const movieGrid = document.getElementById('movieGrid');
+
+            resultHeading.textContent = `${currentSelectedGenre} Tollywood Movies`;
+            const movies = movieDatabase[currentSelectedGenre] || [];
+            resultCount.textContent = `${movies.length} blockbuster movies`;
+
+            // Populate movie grid cards (NO trailer button on cards directly per user requirement)
+            movieGrid.innerHTML = '';
+            movies.forEach(movie => {
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group cursor-pointer transform hover:-translate-y-1";
+                card.onclick = () => openMovieDetail(movie);
+                card.innerHTML = `
+                    <div class="relative overflow-hidden aspect-[2/3] bg-slate-100">
+                        <img src="${movie.poster}" alt="${movie.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/400x600/e2e8f0/64748b?text=${encodeURIComponent(movie.title)}'">
+                        <div class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-md text-white text-xs font-semibold px-2.5 py-1 rounded-full flex items-center space-x-1 shadow-sm">
+                            <i class="fa-solid fa-star text-amber-400"></i>
+                            <span>${movie.rating}</span>
+                        </div>
+                        <div class="absolute bottom-3 left-3 bg-blue-600 text-white text-xs font-medium px-2.5 py-1 rounded-full shadow-xs">
+                            ${movie.year}
+                        </div>
+                    </div>
+                    <div class="p-4 flex flex-col flex-grow justify-between space-y-2">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base group-hover:text-blue-600 transition-colors line-clamp-1">${movie.title}</h3>
+                            <p class="text-slate-500 text-xs line-clamp-2 mt-1 leading-relaxed">${movie.description}</p>
+                        </div>
+                        <div class="pt-2 text-xs font-semibold text-blue-600 flex items-center space-x-1 group-hover:underline">
+                            <span>View details & trailer</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </div>
+                    </div>
+                `;
+                movieGrid.appendChild(card);
+            });
+
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+            showToast(`Loaded ${movies.length} authentic Tollywood movies!`);
+        }
+
+        // Open Detail Modal (Page for movie poster, description & trailer button)
+function openMovieDetail(movie) {
+    // ADD THESE NULL CHECKS HERE ⬇️
+    movie.platforms = movie.platforms || [];
+    movie.director = movie.director || "Unknown";
+    movie.cast = movie.cast || "Not specified";
+    
+    // Then continue with the rest of your code
+    document.getElementById('detailPoster').src = movie.poster;
+    document.getElementById('detailRating').textContent = movie.rating;
+    document.getElementById('detailGenreBadge').textContent = currentSelectedGenre || "Tollywood";
+    document.getElementById('detailYearBadge').textContent = movie.year;
+    document.getElementById('detailTitle').textContent = movie.title;
+    document.getElementById('detailDescription').textContent = movie.description;
+    document.getElementById('detailDirector').textContent = movie.director;
+    document.getElementById('detailCast').textContent = movie.cast;
+    
+    // NEW: Add platforms
+    const platformsContainer = document.getElementById('detailPlatforms');
+    platformsContainer.innerHTML = '';
+    
+    if (movie.platforms && movie.platforms.length > 0) {
+        movie.platforms.forEach(platform => {
+            const badge = document.createElement('div');
+            badge.className = `${platform.color} text-white text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center space-x-1.5 shadow-sm hover:shadow-md transition-shadow`;
+            badge.innerHTML = `
+                <i class="fa-solid fa-check text-xs"></i>
+                <span>${platform.name}</span>
+            `;
+            platformsContainer.appendChild(badge);
+        });
+    } else {
+        platformsContainer.innerHTML = '<span class="text-xs text-slate-500">Platform info not available</span>';
+    }
+
+    document.getElementById('detailTrailerLink').href = movie.trailer;
+
+    const modal = document.getElementById('movieDetailModal');
+    const container = document.getElementById('detailModalContainer');
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+        modal.classList.remove('opacity-0');
+        container.classList.remove('scale-95');
+        container.classList.add('scale-100');
+    }, 10);
+}
+
+            
+            
+            // Watch trailer link directs directly to official YouTube link
+            document.getElementById('detailTrailerLink').href = movie.trailer;
+
+            const modal = document.getElementById('movieDetailModal');
+            const container = document.getElementById('detailModalContainer');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                container.classList.remove('scale-95');
+                container.classList.add('scale-100');
+            }, 10);
+        
+
+        function closeMovieDetail() {
+            const modal = document.getElementById('movieDetailModal');
+            const container = document.getElementById('detailModalContainer');
+            modal.classList.add('opacity-0');
+            container.classList.remove('scale-100');
+            container.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Reset application
+        function resetApp() {
+            currentSelectedGenre = "";
+            const textElem = document.getElementById('selectedGenreText');
+            textElem.textContent = "Select your genre";
+            textElem.className = 'text-slate-400';
+            document.getElementById('resultsSection').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Login Modal Controls
+        function openLoginModal() {
+            const modal = document.getElementById('loginModal');
+            const container = document.getElementById('loginModalContainer');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                container.classList.remove('scale-95');
+                container.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('loginModal');
+            const container = document.getElementById('loginModalContainer');
+            modal.classList.add('opacity-0');
+            container.classList.remove('scale-100');
+            container.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Handle login completion - removes Login button as requested
+        function handleLogin(e) {
+    e.preventDefault();
+    const emailInput = document.getElementById('loginEmail').value;
+    
+    // Add email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(emailInput)) {
+        showToast("Please enter a valid email", "error");
+        return;
+    }
+
+    // ✅ ASSIGN EMAIL FIRST!
+    isUserLoggedIn = true;
+    loggedInEmail = emailInput;
+
+    const authHeader = document.getElementById('authHeaderContainer');
+    // Hide login button and show user badge / logout option
+    authHeader.innerHTML = `
+        <div class="flex items-center space-x-3 bg-slate-50 border border-slate-200 px-3.5 py-1.5 rounded-2xl">
+            <div class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-xs shadow-xs">
+                ${loggedInEmail.charAt(0).toUpperCase()}  <!-- ✅ Now has email! -->
+            </div>
+            <span class="text-xs font-semibold text-slate-700 hidden sm:inline">${loggedInEmail}</span>
+            <button onclick="handleLogout()" title="Logout" class="text-slate-400 hover:text-red-600 transition ml-1">
+                <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+            </button>
+        </div>
+    `;
+
+    closeLoginModal();
+    showToast("Logged in successfully!");
+}
+
+        function handleLogout() {
+            isUserLoggedIn = false;
+            loggedInEmail = "";
+            const authHeader = document.getElementById('authHeaderContainer');
+            authHeader.innerHTML = `
+                <button id="loginBtnNav" onclick="openLoginModal()" class="border border-slate-200 hover:border-blue-600 hover:text-blue-600 text-slate-700 px-5 py-2 rounded-xl font-medium text-sm transition-all duration-200 shadow-xs active:scale-95">
+                    Login
+                </button>
+            `;
+            showToast("Logged out successfully.");
+        }
+
+        // Toast notifications
+        let toastTimeoutId;
+        function showToast(message, type = "success") {
+            const toast = document.getElementById('toastNotification');
+            const msgElem = document.getElementById('toastMessage');
+            const iconElem = document.getElementById('toastIcon');
+
+            msgElem.textContent = message;
+            if (type === "error") {
+                iconElem.className = "fa-solid fa-circle-exclamation text-rose-400";
+            } else {
+                iconElem.className = "fa-solid fa-circle-check text-emerald-400";
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeoutId);
+            toastTimeoutId = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+    <script>
+    // Debug function to check if elements exist
+    function checkElements() {
+        const dropdown = document.getElementById('genreDropdown');
+        const trigger = document.getElementById('genreSelectTrigger');
+        
+        console.log("=== DEBUGGING DROPDOWN ===");
+        console.log("Dropdown element:", dropdown);
+        console.log("Trigger element:", trigger);
+        
+        if (!dropdown) {
+            console.error("❌ ERROR: genreDropdown element NOT FOUND in HTML");
+        } else {
+            console.log("✅ Dropdown found! Classes:", dropdown.className);
+        }
+        
+        if (!trigger) {
+            console.error("❌ ERROR: genreSelectTrigger element NOT FOUND in HTML");
+        } else {
+            console.log("✅ Trigger found!");
+        }
+    }
+    
+    // Run check when page loads
+    window.addEventListener('DOMContentLoaded', checkElements);
+</script>
+</body>
+</html>
